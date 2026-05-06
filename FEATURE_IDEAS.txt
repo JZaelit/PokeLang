@@ -1,0 +1,208 @@
+# PokeLang + Website Feature Brainstorm
+
+Use this as an approval checklist. Mark each item with:
+- [ ] consider
+- [x] approve
+- [-] reject
+
+---
+
+LANGUAGE FEATURES (Core Syntax + Semantics)
+
+L001 - Strong typed declarations (`Fire`, `Grass`, `Electric`) with optional type inference.
+L002 - `Water` numeric type (floats/decimals) for non-integer calculations.
+L003 - `Ghost` nullable type support (`null` values and safe checks).
+L004 - `Dragon` array/list type.
+L005 - `Steel` map/dictionary type.
+L006 - Constants (`Legendary Fire maxHP appeared!`) to prevent reassignment.
+L007 - Immutable vs mutable variables (`wild` for mutable, `legend` for immutable).
+L008 - Explicit casting moves (`hp used Transform into Grass!`).
+L009 - String interpolation syntax (`"HP is {hp}" used Roar!`).
+L010 - Multi-line string literals for larger battle narration.
+L011 - Better comparison operators (>=, <=, !=) with themed aliases.
+L012 - Logical operators (`and`, `or`, `not`) as Pokemon move names.
+L013 - Switch/case equivalent (`Type Matchup!`) for branching.
+L014 - Ternary-style compact conditional expression.
+L015 - `for` loops in addition to current `while` style.
+L016 - Range loops (`for i in 1..10`) with inclusive/exclusive ranges.
+L017 - `break` and `continue` themed keywords.
+L018 - Nested scopes with block-level variable lifetime.
+L019 - Function definitions (`Move Thunderbolt(power) { ... }`).
+L020 - Function return values (`return` themed as `send out`).
+L021 - Function overloading by argument count/type.
+L022 - Default parameter values.
+L023 - Named arguments in function calls.
+L024 - Recursion support.
+L025 - Lambda/anonymous mini-functions.
+L026 - Modules/imports (`Trainer Oak sends utility.poke!`).
+L027 - Namespaces for library organization.
+L028 - Class/object model (`Pokemon Pikachu { ... }`).
+L029 - Inheritance (`Raichu evolves from Pikachu` style semantics).
+L030 - Interfaces/traits for polymorphism.
+L031 - Enum support for finite states (types, weather, status).
+L032 - Pattern matching for cleaner branching.
+L033 - Exception handling (`try/catch`) with themed terms.
+L034 - User-defined errors and custom diagnostics.
+L035 - Assertions for runtime validation.
+L036 - Optional static compile-time checks.
+L037 - Enhanced operator precedence documentation and enforcement.
+L038 - Compound assignment shorthand (`+=`, `-=` equivalents).
+L039 - Increment/decrement operators.
+L040 - Comments support: single-line and block comments.
+
+---
+
+LANGUAGE FEATURES (Battle-Themed DSL Extensions)
+
+L041 - Real Pokemon-style status effects (`burned`, `paralyzed`, `asleep`).
+L042 - Turn system primitives (`turn start`, `turn end` hooks).
+L043 - Type effectiveness helper function built into language runtime.
+L044 - Weather conditions (`Rain Dance`, `Sunny Day`) affecting logic.
+L045 - Terrain support (`Electric Terrain`, etc.).
+L046 - Random encounter / RNG functions with seed control.
+L047 - Battle entity model (trainer, party, active Pokemon).
+L048 - Stat stages (attack up/down, speed modifiers).
+L049 - Accuracy/evasion mechanics as language primitives.
+L050 - Critical hit probability utilities.
+L051 - Move cooldown / PP system.
+L052 - Inventory/item mechanics (`Potion`, `Berry`, `Revive`).
+L053 - Experience gain and leveling APIs.
+L054 - Evolution trigger mechanics based on conditions.
+L055 - NPC dialogue scripting syntax.
+L056 - Map scripting and event triggers.
+L057 - Quest and objective system constructs.
+L058 - Savepoint/checkpoint declarations.
+L059 - Battle animation event callbacks.
+L060 - Audio cue events in script (`play cry`, `play theme`).
+
+---
+
+LANGUAGE TOOLING + DX
+
+L061 - Better parser error messages with line/column arrows.
+L062 - Suggestions for typoed keywords ("did you mean Helping Hand?").
+L063 - Warning system (unused vars, unreachable code).
+L064 - REPL mode for interactive experimenting.
+L065 - Language formatter (`poke fmt`) for consistent style.
+L066 - Linter rules with configurable strictness.
+L067 - Unit testing framework for `.poke` files.
+L068 - Snapshot testing for expected output logs.
+L069 - Coverage report support.
+L070 - Debug mode with breakpoints and step-through execution.
+L071 - Trace mode showing variable updates turn-by-turn.
+L072 - Profiling mode for script performance.
+L073 - Package manager for community move libraries.
+L074 - Standard library (math, strings, collections, file IO).
+L075 - Versioned language spec docs.
+L076 - CLI quality-of-life (`run`, `test`, `build`, `lint` commands).
+L077 - VSCode/Cursor syntax highlighting extension.
+L078 - Autocomplete snippets for themed commands.
+L079 - Hover docs / inline quick-help in editor.
+L080 - Source map support if compiling to Python/JS.
+
+---
+
+WEBSITE FEATURES (UI/UX)
+
+W001 - Theme switcher (Retro, Pokeball Red, Dark, Game Boy Green).
+W002 - Live code editor with syntax highlighting for `.poke`.
+W003 - Split-pane editor + live output console.
+W004 - Run button to execute scripts directly in browser.
+W005 - Step-through debugger panel in website.
+W006 - Variable watch window with live updates.
+W007 - Error panel with clickable line references.
+W008 - Save/load scripts from local storage.
+W009 - Download generated `.poke` file.
+W010 - Upload/open `.poke` files from disk.
+W011 - Tab close buttons and reorderable tabs.
+W012 - Unsaved changes indicator on tabs.
+W013 - Search across open tabs.
+W014 - Command palette (`Ctrl+K`) for fast actions.
+W015 - Keyboard shortcuts cheat sheet modal.
+W016 - Better mobile layout with collapsible panels.
+W017 - Accessibility pass (contrast, ARIA labels, focus states).
+W018 - Adjustable font size / dyslexia-friendly mode.
+W019 - Zoom controls for editor and docs sections.
+W020 - Guided onboarding tour for first-time users.
+
+---
+
+WEBSITE FEATURES (Creative / Pokemon Flavor)
+
+W021 - Animated Pokeball loading spinner.
+W022 - Type-themed syntax colors (Fire red, Grass green, etc.).
+W023 - Battle background rotation by region (Kanto/Johto/Hoenn).
+W024 - Random trainer tips from "Professor Oak".
+W025 - Achievement badges for completed coding challenges.
+W026 - "Gym Challenge" progression track for lessons.
+W027 - Daily coding challenge with leaderboard.
+W028 - Pokedex-style docs where commands are "moves".
+W029 - Hover sound effects (toggleable) for retro feel.
+W030 - Pixel transition animations between tabs.
+W031 - Weather overlays tied to sample programs.
+W032 - Team builder that generates real language snippets.
+W033 - Move tutor assistant that suggests syntax completions.
+W034 - Evolution animation when code quality improves.
+W035 - Region map navigation for docs sections.
+W036 - Rival battle mode (fix bug faster than AI rival).
+W037 - NPC questline teaching language concepts progressively.
+W038 - Hall of Fame page for best scripts.
+W039 - "Shiny syntax" easter eggs for rare visual themes.
+W040 - Battle announcer narration for program execution events.
+
+---
+
+WEBSITE FEATURES (Education + Collaboration)
+
+W041 - Interactive tutorial missions from beginner to advanced.
+W042 - Inline quizzes after each docs section.
+W043 - Sandboxed challenge runner with hidden tests.
+W044 - Auto-grading rubric for assignments.
+W045 - Shareable script links (read-only).
+W046 - Real-time collaboration mode (pair coding).
+W047 - Commenting/annotation layer on scripts.
+W048 - Classroom mode (instructor dashboard + submissions).
+W049 - Version history for code revisions.
+W050 - One-click "reset to starter code".
+W051 - Plagiarism similarity checker for classroom use.
+W052 - Discussion board integrated into docs.
+W053 - Community examples gallery.
+W054 - "Remix this script" fork button.
+W055 - Public API docs playground.
+W056 - Progress tracking by user account.
+W057 - Optional login with GitHub for project sync.
+W058 - Export to PDF lesson report.
+W059 - Instructor analytics for common student errors.
+W060 - AI hint mode (scaffold hints, no direct answers).
+
+---
+
+ADVANCED / STRETCH IDEAS
+
+S001 - Compile PokeLang to Python bytecode or JavaScript.
+S002 - WebAssembly runtime for fast in-browser execution.
+S003 - Plugin architecture for custom moves/syntax.
+S004 - User-defined macro system.
+S005 - Visual block-based mode that converts to PokeLang text.
+S006 - Battle simulation engine with deterministic replay files.
+S007 - Multiplayer coding battles (timed bug-fix rounds).
+S008 - CI integration to run `.poke` tests on push.
+S009 - Cloud-runner for scripts with sandboxed limits.
+S010 - Official benchmark suite for runtime improvements.
+S011 - Internationalization support for keywords (optional).
+S012 - Voice narration mode for accessibility.
+S013 - Offline-first PWA support for the website.
+S014 - Desktop app wrapper (Electron/Tauri).
+S015 - Cartridge mode: bundle scripts into distributable mini-games.
+
+---
+
+QUICK START RECOMMENDATIONS (Good first approved batch)
+
+1) L061 parser errors, L062 typo suggestions, L065 formatter.
+2) W002 live editor, W004 run button, W007 clickable errors.
+3) W008 save/load local storage, W009 download `.poke`, W010 upload `.poke`.
+4) W001 theme switcher and W015 keyboard shortcuts.
+5) W041 interactive tutorial missions + W043 challenge runner.
+
+These five batches are high impact, student-friendly, and realistic for incremental implementation.

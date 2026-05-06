@@ -1,0 +1,25 @@
+# Demonstrates: Grudge (subtract), Double-Edge (multiply), Slash (divide), Plus/Minus/Times/DivBy in expressions
+
+wild Fire hp appeared!
+wild Fire damage appeared!
+wild Fire half appeared!
+
+hp is level 100.
+damage is level 35.
+
+hp used Grudge on damage.
+"HP after taking 35 damage: {hp}" used Roar!
+
+hp used Double-Edge on 2.
+"HP doubled (power-up!): {hp}" used Roar!
+
+hp used Slash on 4.
+"HP after dividing by 4: {hp}" used Roar!
+
+wild Fire combo appeared!
+combo is level 3 Plus 4 Times 2.
+"3 + (4 * 2) evaluated left-to-right = {combo}" used Roar!
+
+wild Fire big appeared!
+big is level 100 Minus 25 Plus 10.
+"100 - 25 + 10 = {big}" used Roar!

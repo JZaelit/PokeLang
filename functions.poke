@@ -1,0 +1,23 @@
+# Demonstrates: Move (functions), send out (return), called with (expression call)
+
+Move Square(n) {
+  wild Fire result appeared!
+  result is level n Times n.
+  send out result.
+Learned!
+
+Move Greet(name) {
+  "Hello, {name}! Welcome to PokeLang!" used Roar!
+Learned!
+
+wild Fire x appeared!
+x is level Square called with (7).
+"7 squared is: {x}" used Roar!
+
+Greet used on ("Trainer Red")!
+
+wild Fire a appeared!
+wild Fire b appeared!
+a is level 10.
+b is level Square called with (a).
+"10 squared is: {b}" used Roar!

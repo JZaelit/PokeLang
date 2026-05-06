@@ -1,0 +1,22 @@
+# Demonstrates: string interpolation with {varname}
+
+wild Grass trainer appeared!
+wild Fire wins appeared!
+wild Fire losses appeared!
+wild Fire total appeared!
+
+trainer is level "Ash".
+wins is level 8.
+losses is level 2.
+total is level wins Plus losses.
+
+"Trainer: {trainer}" used Roar!
+"Record: {wins} wins and {losses} losses" used Roar!
+"Total battles: {total}" used Roar!
+
+wild Fire streak appeared!
+streak is level 0.
+Trainer Gary wants to battle! (streak is not very effective against wins) {
+  streak used Helping Hand on 1.
+  "Win streak count: {streak}" used Roar!
+Gary fainted!

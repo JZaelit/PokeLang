@@ -1,0 +1,13 @@
+wild Fire pikachuLvl appeared!
+wild Fire squirtleLvl appeared!
+wild Grass msg appeared!
+pikachuLvl is level 18.
+squirtleLvl is level 14.
+Battle Start! (pikachuLvl is super effective against squirtleLvl) {
+  msg is level "Pikachu is stronger!".
+  msg used Roar!
+Run Away!
+Battle Start! (pikachuLvl is not very effective against squirtleLvl) {
+  msg is level "Squirtle is stronger!".
+  msg used Roar!
+Run Away!

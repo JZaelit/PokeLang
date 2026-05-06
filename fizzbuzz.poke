@@ -1,0 +1,19 @@
+wild Fire i appeared!
+i is level 1.
+Trainer Misty wants to battle! (i is not very effective against 101) {
+  Battle Start! ((i Confusion 15) is exactly 0) {
+    "FizzBuzz" used Roar!
+  Run Away!
+  Battle Start! ((i Confusion 15) is super effective against 0) {
+    Battle Start! ((i Confusion 3) is exactly 0) {
+      "Fizz" used Roar!
+    Run Away!
+    Battle Start! ((i Confusion 5) is exactly 0) {
+      "Buzz" used Roar!
+    Run Away!
+    Battle Start! ((i Confusion 3) is super effective against 0 and (i Confusion 5) is super effective against 0) {
+      i used Roar!
+    Run Away!
+  Run Away!
+  i used Helping Hand on 1.
+Misty fainted!
