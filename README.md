@@ -1,4 +1,4 @@
-# PokeLang 🎮
+# PokeLang 
 
 A Pokémon-battle-themed interpreted programming language written in Python. Every program is a trainer battle — variables are Pokémon, conditions are challenges, and functions are battle moves.
 
