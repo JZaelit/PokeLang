@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PokeLang — Interactive Showdown</title>
+<style>
+/* ===== THEMES ===== */
+:root {
+  --bg:#a7d6ff; --panel:#fff; --line:#000; --sidebar:#ff4d5a;
+  --tab:#ff6b75; --tab-active:#ff3b4a; --text:#1f2937; --muted:#64748b;
+  --btn:#ff5a66; --btn-text:#fff; --fire:#ef4444; --grass:#22c55e;
+  --electric:#facc15; --water:#3b82f6; --code-bg:#0f172a;
+  --code-fg:#e2e8f0; --accent:#ff1f30; --badge-r:999px;
+  --log-bg:#f8fafc; --editor-border:#000;
+}
+[data-theme="gameboy"] {
+  --bg:#9bbc0f; --panel:#8bac0f; --line:#0f380f; --sidebar:#306230;
+  --tab:#306230; --tab-active:#0f380f; --text:#0f380f; --muted:#306230;
+  --btn:#306230; --btn-text:#9bbc0f; --fire:#0f380f; --grass:#306230;
+  --electric:#8bac0f; --water:#306230; --code-bg:#0f380f;
+  --code-fg:#9bbc0f; --accent:#0f380f; --log-bg:#8bac0f;
+  --editor-border:#0f380f;
+}
+[data-theme="dark"] {
+  --bg:#0d1117; --panel:#161b22; --line:#30363d; --sidebar:#1f1127;
+  --tab:#2d1b3d; --tab-active:#6e40c9; --text:#c9d1d9; --muted:#8b949e;
+  --btn:#6e40c9; --btn-text:#fff; --fire:#f85149; --grass:#3fb950;
+  --electric:#d29922; --water:#58a6ff; --code-bg:#010409;
+  --code-fg:#c9d1d9; --accent:#6e40c9; --log-bg:#161b22;
+  --editor-border:#30363d;
+}
+/* ===== RESET ===== */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Courier New',Courier,monospace;color:var(--text);background:var(--bg);min-height:100vh;}
+button{font-family:inherit;cursor:pointer;}
+/* ===== LAYOUT ===== */
+.app{display:grid;grid-template-columns:200px 1fr 300px;min-height:100vh;}
+/* ===== SIDEBAR ===== */
+.sidebar{background:rgba(255,77,90,.92);border-right:2px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(4px);}
+[data-theme="gameboy"] .sidebar{background:var(--sidebar);}
+[data-theme="dark"] .sidebar{background:var(--sidebar);}
+.logo{font-weight:900;font-size:1.1rem;color:#fff;text-shadow:2px 2px var(--line);padding-bottom:8px;border-bottom:2px solid rgba(0,0,0,.3);margin-bottom:4px;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+.logo img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;}
+.nav-btn{width:100%;text-align:left;padding:9px 10px;border:2px solid rgba(0,0,0,.4);background:rgba(255,255,255,.15);border-radius:6px;color:#fff;font-size:.85rem;font-weight:700;transition:background .15s;}
+.nav-btn:hover,.nav-btn.active{background:rgba(0,0,0,.25);}
+/* theme switcher */
+.theme-row{display:flex;gap:4px;margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.3);}
+.theme-btn{flex:1;padding:5px 0;border:2px solid rgba(0,0,0,.4);border-radius:5px;font-size:.65rem;font-weight:700;color:#fff;background:rgba(0,0,0,.2);}
+.theme-btn.active{background:rgba(0,0,0,.45);}
+/* badges */
+.badge-shelf{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.gym-badge{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:.7rem;filter:grayscale(1);opacity:.4;transition:.3s;cursor:default;title:attr(title);}
+.gym-badge.earned{filter:none;opacity:1;animation:shine .4s ease;}
+@keyframes shine{0%{transform:scale(1.3);}100%{transform:scale(1);}}
+/* ===== TABS ===== */
+.main{display:flex;flex-direction:column;min-width:0;}
+.tabs-bar{display:flex;gap:3px;padding:8px 8px 0;border-bottom:2px solid var(--line);background:rgba(255,77,90,.88);overflow-x:auto;flex-shrink:0;}
+[data-theme="dark"] .tabs-bar{background:#1f1127;}
+[data-theme="gameboy"] .tabs-bar{background:var(--tab);}
+.tab{background:var(--tab);border:2px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;padding:6px 10px;white-space:nowrap;font-size:.8rem;font-weight:700;color:#fff;}
+.tab.active{background:var(--tab-active);}
+.tab .close-tab{margin-left:6px;opacity:.6;font-size:.75rem;}
+.tab .close-tab:hover{opacity:1;}
+/* ===== CONTENT ===== */
+.content{background:rgba(255,255,255,.88);flex:1;overflow:auto;padding:14px;}
+[data-theme="dark"] .content{background:var(--panel);}
+[data-theme="gameboy"] .content{background:var(--panel);}
+.panel{display:none;}
+.panel.active{display:block;}
+/* ===== CARDS ===== */
+.card{border:2px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:rgba(255,255,255,.95);}
+[data-theme="dark"] .card{background:var(--panel);border-color:var(--line);}
+[data-theme="gameboy"] .card{background:var(--panel);border-color:var(--line);}
+.card h2{font-size:1.2rem;margin-bottom:10px;}
+.card h3{font-size:1rem;margin-bottom:8px;}
+/* type badges */
+.type-badge{display:inline-block;padding:3px 10px;border-radius:var(--badge-r);font-size:.75rem;font-weight:700;margin-right:5px;margin-bottom:4px;border:1.5px solid rgba(0,0,0,.3);}
+.fire-badge{background:var(--fire);color:#fff;}
+.grass-badge{background:var(--grass);color:#fff;}
+.electric-badge{background:var(--electric);color:#1f2937;}
+.water-badge{background:var(--water);color:#fff;}
+/* ===== POKEDEX DOCS ===== */
+.dex-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.dex-nav button{padding:6px 14px;border:2px solid var(--line);border-radius:6px;background:var(--btn);color:var(--btn-text);font-weight:700;}
+.dex-counter{font-weight:700;font-size:.9rem;}
+.move-card{border:2px solid var(--line);border-radius:12px;padding:16px;background:rgba(255,255,255,.97);animation:fadein .2s ease;}
+[data-theme="dark"] .move-card{background:var(--panel);}
+[data-theme="gameboy"] .move-card{background:var(--panel);}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.move-card .move-name{font-size:1.3rem;font-weight:900;margin-bottom:6px;}
+.move-card .move-desc{color:var(--muted);font-size:.88rem;margin-bottom:10px;line-height:1.5;}
+.move-card .move-example{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:10px;font-size:.82rem;white-space:pre;}
+/* ===== EDITOR ===== */
+.editor-wrap{position:relative;margin-bottom:10px;}
+.editor-highlight{position:absolute;top:0;left:0;width:100%;height:100%;padding:10px;font-family:'Courier New',Courier,monospace;font-size:.85rem;line-height:1.55;pointer-events:none;white-space:pre-wrap;word-wrap:break-word;border:2px solid transparent;border-radius:8px;color:transparent;}
+.editor-highlight span{color:transparent;}
+.code-editor{width:100%;padding:10px;border:2px solid var(--editor-border);border-radius:8px;background:var(--code-bg);color:var(--code-fg);font-family:'Courier New',Courier,monospace;font-size:.85rem;line-height:1.55;resize:vertical;min-height:200px;caret-color:var(--code-fg);}
+.code-editor:focus{outline:none;border-color:var(--accent);}
+/* syntax colors */
+.syn-keyword{color:#c792ea;}
+.syn-type{color:#ff5874;}
+.syn-string{color:#addb67;}
+.syn-number{color:#f78c6c;}
+.syn-comment{color:#637777;font-style:italic;}
+.syn-operator{color:#89ddff;}
+.syn-print{color:#ffcb6b;}
+/* ===== BATTLE ANIMATION ===== */
+#battle-arena{display:none;border:2px solid var(--line);border-radius:10px;background:var(--code-bg);padding:0;margin-bottom:10px;overflow:hidden;}
+#battle-arena.active{display:block;}
+.arena-bg{background:linear-gradient(180deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);padding:16px;min-height:100px;display:flex;align-items:center;justify-content:space-between;}
+[data-theme="gameboy"] .arena-bg{background:var(--code-bg);}
+.sprite{width:72px;height:72px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;animation:float 2s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@keyframes float-enemy{0%,100%{transform:translateY(0) scaleX(-1);}50%{transform:translateY(-6px) scaleX(-1);}}
+.arena-dialog{background:rgba(255,255,255,.95);border:2px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.85rem;line-height:1.6;min-height:50px;}
+[data-theme="dark"] .arena-dialog{background:#1c1c2e;color:#c9d1d9;}
+[data-theme="gameboy"] .arena-dialog{background:var(--panel);}
+.dialog-line{opacity:0;animation:appear .1s forwards;}
+@keyframes appear{to{opacity:1;}}
+/* ===== OUTPUT ===== */
+.output-box{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:10px;font-size:.85rem;line-height:1.55;min-height:80px;max-height:240px;overflow-y:auto;white-space:pre-wrap;margin-bottom:8px;}
+.output-line-ok{color:#addb67;}
+.output-line-err{color:#ff5874;}
+/* ===== BATTLE LOG ===== */
+.log{border-left:2px solid var(--line);background:var(--log-bg);display:flex;flex-direction:column;}
+.log-header{padding:10px;border-bottom:2px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:rgba(255,77,90,.88);flex-shrink:0;}
+[data-theme="dark"] .log-header{background:#1f1127;}
+[data-theme="gameboy"] .log-header{background:var(--tab);}
+.log-title{font-weight:900;color:#fff;font-size:.9rem;}
+.log-body{padding:10px;overflow-y:auto;font-size:.8rem;line-height:1.4;flex:1;}
+.log-entry{padding:3px 0;border-bottom:1px solid rgba(0,0,0,.06);}
+.log-move{font-weight:700;color:var(--accent);}
+.log-ok{color:#22c55e;}
+.log-err{color:var(--fire);}
+.log-tip{color:var(--electric);}
+/* ===== OAK TIP ===== */
+.oak-tip{background:linear-gradient(135deg,rgba(255,204,0,.15),rgba(255,204,0,.05));border:2px solid var(--electric);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.83rem;line-height:1.5;display:flex;gap:10px;align-items:flex-start;}
+.oak-tip .oak-sprite{flex-shrink:0;width:56px;height:56px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;}
+/* ===== BUTTONS ===== */
+.btn{padding:7px 12px;border:2px solid var(--line);background:var(--btn);color:var(--btn-text);border-radius:6px;font-weight:700;font-size:.82rem;margin-right:6px;margin-bottom:4px;}
+.btn:hover{filter:brightness(1.1);}
+.btn.danger{background:#ef4444;}
+.btn-row{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;}
+/* ===== EXAMPLES ===== */
+.example-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+.example-card{border:2px solid var(--line);border-radius:10px;padding:12px;background:rgba(255,255,255,.95);cursor:pointer;transition:transform .15s,box-shadow .15s;}
+[data-theme="dark"] .example-card{background:var(--panel);}
+[data-theme="gameboy"] .example-card{background:var(--panel);}
+.example-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.example-card h4{margin-bottom:6px;font-size:.9rem;}
+.example-card p{font-size:.78rem;color:var(--muted);}
+.example-card pre{background:var(--code-bg);color:var(--code-fg);border-radius:6px;padding:8px;font-size:.72rem;margin-top:8px;white-space:pre-wrap;max-height:90px;overflow:hidden;}
+/* ===== RESPONSIVE ===== */
+@media(max-width:1100px){.app{grid-template-columns:180px 1fr;}
+.log{position:fixed;right:0;top:0;bottom:0;width:280px;z-index:30;transform:translateX(100%);transition:transform .2s;}
+.log.open{transform:translateX(0);}}
+@media(max-width:700px){.app{grid-template-columns:1fr;}.sidebar{border-right:none;border-bottom:2px solid var(--line);}}
+</style>
+</head>
+<body data-theme="pokeball">
+<div class="app">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+  <div class="logo"><img src="pokeball.png" alt="Pokéball"/> PokeLang</div>
+  <button class="nav-btn active" data-panel="editor">▶ Run Code</button>
+  <button class="nav-btn" data-panel="docs">📖 Pokédex Docs</button>
+  <button class="nav-btn" data-panel="examples">🎮 Examples</button>
+  <button class="nav-btn" data-panel="badges">🏅 Gym Badges</button>
+  <button class="nav-btn" data-panel="about">ℹ About</button>
+  <div class="badge-shelf" id="badgeShelf"></div>
+  <div class="theme-row">
+    <button class="theme-btn active" data-theme-name="pokeball" title="Pokéball Red">🔴</button>
+    <button class="theme-btn" data-theme-name="dark" title="Dark Mode">🌙</button>
+    <button class="theme-btn" data-theme-name="gameboy" title="Game Boy">🟩</button>
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<section class="main">
+  <div class="tabs-bar" id="tabsBar">
+    <button class="tab active" data-tab="main">🏠 Home</button>
+  </div>
+  <div class="content" id="contentArea">
+
+    <!-- EDITOR PANEL -->
+    <div class="panel active" id="panel-editor">
+      <div class="oak-tip" id="oakTip">
+        <img class="oak-sprite" src="mo,large,flatlay,product_square,600x600.jpg" alt="Professor Oak"/>
+        <span id="oakText">Loading tip from Professor Oak…</span>
+      </div>
+      <div class="card">
+        <h2>⚔️ Battle Arena — Run PokeLang</h2>
+        <div id="battle-arena">
+          <div class="arena-bg">
+            <img class="sprite" id="spritePlayer" src="red-lgpe.png" alt="Trainer Red"/>
+          </div>
+          <div class="arena-dialog" id="arenaDialog"></div>
+        </div>
+        <div class="editor-wrap">
+          <textarea class="code-editor" id="codeEditor" rows="14" spellcheck="false" placeholder="# Write PokeLang here...
+wild Fire hp appeared!
+hp is level 42.
+&quot;HP is {hp}!&quot; used Roar!"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="runBtn" style="background:#22c55e;border-color:#000;">▶ Run Battle!</button>
+          <button class="btn" id="clearBtn">🗑 Clear</button>
+          <button class="btn" id="downloadBtn">⬇ Download .poke</button>
+        </div>
+        <div id="outputBox" class="output-box"># Output will appear here…</div>
+      </div>
+    </div>
+
+    <!-- DOCS PANEL -->
+    <div class="panel" id="panel-docs">
+      <div class="card">
+        <h2>📖 PokéDex Docs</h2>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px;">Browse every PokeLang command like a Pokédex entry.</p>
+        <div class="dex-nav">
+          <button class="btn" id="prevMove">◀ Prev</button>
+          <span class="dex-counter" id="dexCounter">1 / 20</span>
+          <button class="btn" id="nextMove">Next ▶</button>
+        </div>
+        <div class="move-card" id="moveCard"></div>
+      </div>
+    </div>
+
+    <!-- EXAMPLES PANEL -->
+    <div class="panel" id="panel-examples">
+      <div class="card">
+        <h2>🎮 Example Programs</h2>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px;">Click any card to load it into the editor.</p>
+        <div class="example-grid" id="exampleGrid"></div>
+      </div>
+    </div>
+
+    <!-- BADGES PANEL -->
+    <div class="panel" id="panel-badges">
+      <div class="card">
+        <h2>🏅 Gym Badges — Coding Challenges</h2>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px;">Complete each challenge to earn a badge! Run your code to check.</p>
+        <div id="challengeList"></div>
+      </div>
+    </div>
+
+    <!-- ABOUT PANEL -->
+    <div class="panel" id="panel-about">
+      <div class="card">
+        <h2>⚡ About PokeLang</h2>
+        <p style="line-height:1.7;font-size:.9rem;">
+          PokeLang is a Pokémon-themed interpreted programming language.<br><br>
+          Variables are declared as elemental types — <span class="type-badge fire-badge">Fire</span> for integers,
+          <span class="type-badge grass-badge">Grass</span> for strings,
+          <span class="type-badge electric-badge">Electric</span> for booleans,
+          <span class="type-badge water-badge">Water</span> for floats.<br><br>
+          Control flow reads like a battle: <code>Battle Start!</code> for if-statements,
+          <code>Trainer X wants to battle!</code> for while loops,
+          and <code>Move Name()</code> for functions.<br><br>
+          Run <code>python pokedex.py yourfile.poke</code> from the terminal, or use the editor above.
+        </p>
+        <div style="margin-top:12px;">
+          <a href="https://github.com" target="_blank"><button class="btn">🐙 GitHub</button></a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== BATTLE LOG ===== -->
+<aside class="log" id="battleLog">
+  <div class="log-header">
+    <span class="log-title">⚔️ Battle Log</span>
+    <button class="btn" id="toggleLog" style="padding:3px 8px;font-size:.75rem;">✕</button>
+  </div>
+  <div class="log-body" id="logBody">
+    <div class="log-entry"><span class="log-tip">System:</span> PokeLang UI initialized.</div>
+    <div class="log-entry"><span class="log-tip">Tip:</span> Open an example or write your own code!</div>
+  </div>
+</aside>
+</div>
+
+<script>
+// ===================================================================
+// POKELANG INTERPRETER (JavaScript port)
+// ===================================================================
+class PokeError extends Error{}
+
+class Interpreter {
+  constructor(){
+    this.variables={};
+    this.types={};
+    this.functions={};
+    this._lineMap=[];
+    this._currentLine=0;
+  }
+
+  run(src){
+    const rawLines=src.split('\n');
+    const lines=[], lineMap=[];
+    rawLines.forEach((raw,i)=>{
+      const s=raw.trim();
+      if(s && !s.startsWith('#')){lines.push(s);lineMap.push(i+1);}
+    });
+    this._lineMap=lineMap;
+    this._execBlock(lines,0,lines.length);
+  }
+
+  _execBlock(lines,start,end){
+    let i=start;
+    while(i<end){
+      const line=lines[i];
+      if(i<this._lineMap.length) this._currentLine=this._lineMap[i];
+      const wm=line.match(/^Trainer\s+(\w+)\s+wants to battle!\s*\((.+)\)\s*\{$/);
+      if(wm){
+        const name=wm[1], cond=wm[2].trim();
+        const bs=i+1;
+        const {be,el}=this._findBlockEnd(lines,bs,end,name);
+        let safety=0;
+        while(this._evalCond(cond)){
+          const rv=this._execBlockRet(lines,bs,be);
+          if(rv!==undefined) return rv;
+          if(++safety>100000) throw new PokeError('Infinite loop detected');
+        }
+        i=el+1; continue;
+      }
+      const im=line.match(/^Battle Start!\s*\((.+)\)\s*\{$/);
+      if(im){
+        const cond=im[1].trim(), bs=i+1;
+        const {be,el,hasElse,es,ee}=this._findIfEnd(lines,bs,end);
+        if(this._evalCond(cond)){
+          const rv=this._execBlockRet(lines,bs,be);
+          if(rv!==undefined) return rv;
+        } else if(hasElse){
+          const rv=this._execBlockRet(lines,es,ee);
+          if(rv!==undefined) return rv;
+        }
+        i=el+1; continue;
+      }
+      const fm=line.match(/^Move\s+(\w+)\s*\(([^)]*)\)\s*\{$/);
+      if(fm){
+        const fname=fm[1], raw_p=fm[2].trim();
+        const params=raw_p?raw_p.split(',').map(p=>p.trim()):[];
+        const bs=i+1;
+        const {be,el}=this._findFuncEnd(lines,bs,end);
+        this.functions[fname]={params, body:lines.slice(bs,be)};
+        i=el+1; continue;
+      }
+      if(/^send out\s+.+\.$/.test(line)){i++;continue;}
+      this._execStatement(line);
+      i++;
+    }
+  }
+
+  _execBlockRet(lines,start,end){
+    let i=start;
+    while(i<end){
+      const line=lines[i];
+      if(i<this._lineMap.length) this._currentLine=this._lineMap[i];
+      const wm=line.match(/^Trainer\s+(\w+)\s+wants to battle!\s*\((.+)\)\s*\{$/);
+      if(wm){
+        const name=wm[1],cond=wm[2].trim(),bs=i+1;
+        const {be,el}=this._findBlockEnd(lines,bs,end,name);
+        let safety=0;
+        while(this._evalCond(cond)){
+          const rv=this._execBlockRet(lines,bs,be);
+          if(rv!==undefined) return rv;
+          if(++safety>100000) throw new PokeError('Infinite loop detected');
+        }
+        i=el+1;continue;
+      }
+      const im=line.match(/^Battle Start!\s*\((.+)\)\s*\{$/);
+      if(im){
+        const cond=im[1].trim(),bs=i+1;
+        const {be,el,hasElse,es,ee}=this._findIfEnd(lines,bs,end);
+        if(this._evalCond(cond)){
+          const rv=this._execBlockRet(lines,bs,be);
+          if(rv!==undefined) return rv;
+        } else if(hasElse){
+          const rv=this._execBlockRet(lines,es,ee);
+          if(rv!==undefined) return rv;
+        }
+        i=el+1;continue;
+      }
+      const fm=line.match(/^Move\s+(\w+)\s*\(([^)]*)\)\s*\{$/);
+      if(fm){
+        const fname=fm[1],raw_p=fm[2].trim();
+        const params=raw_p?raw_p.split(',').map(p=>p.trim()):[];
+        const bs=i+1;
+        const {be,el}=this._findFuncEnd(lines,bs,end);
+        this.functions[fname]={params,body:lines.slice(bs,be)};
+        i=el+1;continue;
+      }
+      const sm=line.match(/^send out\s+(.+)\.$/);
+      if(sm) return this._evalExpr(sm[1].trim());
+      this._execStatement(line);
+      i++;
+    }
+    return undefined;
+  }
+
+  _isOpen(l){return /^Trainer\s+\w+\s+wants to battle!\s*\(.+\)\s*\{$/.test(l)||/^Battle Start!\s*\(.+\)\s*\{$/.test(l)||/^Move\s+\w+\s*\([^)]*\)\s*\{$/.test(l);}
+  _isClose(l){return /^\w+\s+fainted!$/.test(l)||l==='Run Away!'||l==='Learned!';}
+
+  _findBlockEnd(lines,start,end,name){
+    let depth=1,i=start;
+    while(i<end){
+      const l=lines[i];
+      if(this._isOpen(l)) depth++;
+      else if(this._isClose(l)){
+        depth--;
+        if(depth===0){
+          if(!new RegExp(`^${name}\\s+fainted!$`).test(l))
+            throw new PokeError(`Line ${this._currentLine}: Expected '${name} fainted!' but got '${l}'`);
+          return{be:i,el:i};
+        }
+      }
+      i++;
+    }
+    throw new PokeError(`Missing '${name} fainted!'`);
+  }
+
+  _findIfEnd(lines,start,end){
+    let depth=1,i=start;
+    while(i<end){
+      const l=lines[i];
+      if(this._isOpen(l)||l==='Or else {') depth++;
+      else if(this._isClose(l)){
+        depth--;
+        if(depth===0){
+          if(l!=='Run Away!') throw new PokeError(`Line ${this._currentLine}: Expected 'Run Away!'`);
+          const be=i;
+          if(i+1<end && lines[i+1]==='Or else {'){
+            let j=i+2,es=i+2,ed=1;
+            while(j<end){
+              const el=lines[j];
+              if(this._isOpen(el)||el==='Or else {') ed++;
+              else if(this._isClose(el)){
+                ed--;
+                if(ed===0){
+                  if(el!=='Run Away!') throw new PokeError(`Expected 'Run Away!' to close Or else`);
+                  return{be,el:j,hasElse:true,es,ee:j};
+                }
+              }
+              j++;
+            }
+            throw new PokeError("Missing 'Run Away!' for Or else");
+          }
+          return{be,el:i,hasElse:false,es:-1,ee:-1};
+        }
+      }
+      i++;
+    }
+    throw new PokeError("Missing 'Run Away!'");
+  }
+
+  _findFuncEnd(lines,start,end){
+    let depth=1,i=start;
+    while(i<end){
+      const l=lines[i];
+      if(this._isOpen(l)) depth++;
+      else if(this._isClose(l)){
+        depth--;
+        if(depth===0){
+          if(l!=='Learned!') throw new PokeError(`Expected 'Learned!' but got '${l}'`);
+          return{be:i,el:i};
+        }
+      }
+      i++;
+    }
+    throw new PokeError("Missing 'Learned!'");
+  }
+
+  _execStatement(line){
+    let m;
+    // Declaration
+    m=line.match(/^wild\s+(Fire|Grass|Electric|Water)\s+(\w+)\s+appeared!$/);
+    if(m){
+      const [,vtype,name]=m;
+      if(name in this.variables) throw new PokeError(`Line ${this._currentLine}: '${name}' already exists`);
+      this.types[name]=vtype;
+      this.variables[name]=vtype==='Fire'||vtype==='Water'?0:vtype==='Grass'?'':false;
+      return;
+    }
+    // Assignment
+    m=line.match(/^(\w+)\s+is level\s+(.+)\.$/);
+    if(m){this._assign(m[1],this._evalExpr(m[2]));return;}
+    // Helping Hand (+)
+    m=line.match(/^(\w+)\s+used Helping Hand on\s+(.+)\.$/);
+    if(m){this._ensureDef(m[1]);this.variables[m[1]]+=this._evalExpr(m[2]);return;}
+    // Grudge (-)
+    m=line.match(/^(\w+)\s+used Grudge on\s+(.+)\.$/);
+    if(m){this._ensureDef(m[1]);this.variables[m[1]]-=this._evalExpr(m[2]);return;}
+    // Double-Edge (*)
+    m=line.match(/^(\w+)\s+used Double-Edge on\s+(.+)\.$/);
+    if(m){this._ensureDef(m[1]);this.variables[m[1]]*=this._evalExpr(m[2]);return;}
+    // Slash (/)
+    m=line.match(/^(\w+)\s+used Slash on\s+(.+)\.$/);
+    if(m){
+      this._ensureDef(m[1]);
+      const v=this._evalExpr(m[2]);
+      if(v===0) throw new PokeError(`Line ${this._currentLine}: Division by zero`);
+      let r=this.variables[m[1]]/v;
+      if(Number.isInteger(this.variables[m[1]])&&Number.isInteger(v)&&Number.isInteger(r)) r=Math.trunc(r);
+      this.variables[m[1]]=r;
+      return;
+    }
+    // Roar (print)
+    m=line.match(/^(.+)\s+used Roar!$/);
+    if(m){
+      const val=this._evalExpr(m[1].trim());
+      return {print: typeof val==='string'?this._interpolate(val):String(val)};
+    }
+    // Function call
+    m=line.match(/^(\w+)\s+used on\s*\(([^)]*)\)!$/);
+    if(m){this._callFunc(m[1],m[2].trim());return;}
+    throw new PokeError(`Line ${this._currentLine}: Unknown statement: ${line}`);
+  }
+
+  _callFunc(fname,rawArgs){
+    if(!(fname in this.functions)) throw new PokeError(`Line ${this._currentLine}: Unknown Move '${fname}'`);
+    const {params,body}=this.functions[fname];
+    const argList=rawArgs?rawArgs.split(',').map(a=>a.trim()):[];
+    if(argList.length!==params.length)
+      throw new PokeError(`Line ${this._currentLine}: Move '${fname}' expects ${params.length} args, got ${argList.length}`);
+    const savedVars={...this.variables}, savedTypes={...this.types}, savedMap=this._lineMap;
+    const argVals=argList.map(a=>this._evalExpr(a));
+    params.forEach((p,i)=>{
+      const v=argVals[i];
+      this.types[p]=typeof v==='boolean'?'Electric':typeof v==='number'?(Number.isInteger(v)?'Fire':'Water'):'Grass';
+      this.variables[p]=v;
+    });
+    this._lineMap=Array.from({length:body.length},(_,i)=>i+1);
+    const rv=this._execBlockRet(body,0,body.length);
+    this.variables=savedVars; this.types=savedTypes; this._lineMap=savedMap;
+    return rv;
+  }
+
+  _ensureDef(name){
+    if(!(name in this.variables)) throw new PokeError(`Line ${this._currentLine}: Undefined variable '${name}'`);
+  }
+
+  _assign(name,value){
+    this._ensureDef(name);
+    const t=this.types[name];
+    if(t==='Fire'&&!Number.isInteger(value)) throw new PokeError(`Line ${this._currentLine}: Type mismatch: '${name}' expects Fire (Int)`);
+    if(t==='Grass'&&typeof value!=='string') throw new PokeError(`Line ${this._currentLine}: Type mismatch: '${name}' expects Grass (String)`);
+    if(t==='Electric'&&typeof value!=='boolean') throw new PokeError(`Line ${this._currentLine}: Type mismatch: '${name}' expects Electric (Bool)`);
+    this.variables[name]=value;
+  }
+
+  _interpolate(s){
+    return s.replace(/\{(\w+)\}/g,(_,name)=>name in this.variables?String(this.variables[name]):`{${name}}`);
+  }
+
+  _evalExpr(expr){
+    expr=expr.trim();
+    if(expr.startsWith('(')&&expr.endsWith(')')) return this._evalExpr(expr.slice(1,-1).trim());
+    if(expr.startsWith('"')&&expr.endsWith('"')) return this._interpolate(expr.slice(1,-1));
+    if(expr==='true') return true;
+    if(expr==='false') return false;
+    if(/^-?\d+\.\d+$/.test(expr)) return parseFloat(expr);
+    if(/^-?\d+$/.test(expr)) return parseInt(expr,10);
+    for(const [op,fn] of [
+      [' Confusion ',(a,b)=>a%b],
+      [' Plus ',(a,b)=>a+b],
+      [' Minus ',(a,b)=>a-b],
+      [' Times ',(a,b)=>a*b],
+      [' DivBy ',(a,b)=>{if(b===0)throw new PokeError(`Line ${this._currentLine}: Division by zero`);const r=a/b;return Number.isInteger(a)&&Number.isInteger(b)&&Number.isInteger(r)?Math.trunc(r):r;}],
+    ]){
+      if(expr.includes(op)){
+        const idx=expr.indexOf(op);
+        const lv=this._evalExpr(expr.slice(0,idx));
+        const rv=this._evalExpr(expr.slice(idx+op.length));
+        return fn(lv,rv);
+      }
+    }
+    const fcm=expr.match(/^(\w+)\s+called with\s*\(([^)]*)\)$/);
+    if(fcm){
+      const rv=this._callFunc(fcm[1],fcm[2].trim());
+      if(rv===undefined) throw new PokeError(`Line ${this._currentLine}: Move '${fcm[1]}' has no return value`);
+      return rv;
+    }
+    if(/^\w+$/.test(expr)){
+      if(expr in this.variables) return this.variables[expr];
+      throw new PokeError(`Line ${this._currentLine}: Undefined variable '${expr}'`);
+    }
+    throw new PokeError(`Line ${this._currentLine}: Cannot evaluate: '${expr}'`);
+  }
+
+  _evalCond(cond){
+    cond=cond.trim();
+    if(cond.startsWith('not ')) return !this._evalCond(cond.slice(4).trim());
+    if(cond.includes(' and ')) return cond.split(' and ').every(p=>this._evalCond(p));
+    if(cond.includes(' or ')) return cond.split(' or ').some(p=>this._evalCond(p));
+    if(cond.startsWith('(')&&cond.endsWith(')')) return this._evalCond(cond.slice(1,-1).trim());
+    for(const [pat,fn] of [
+      [/^(.+)\s+is super effective against\s+(.+)$/,(a,b)=>a>b],
+      [/^(.+)\s+is not very effective against\s+(.+)$/,(a,b)=>a<b],
+      [/^(.+)\s+is at least\s+(.+)$/,(a,b)=>a>=b],
+      [/^(.+)\s+is at most\s+(.+)$/,(a,b)=>a<=b],
+      [/^(.+)\s+is not exactly\s+(.+)$/,(a,b)=>a!==b],
+      [/^(.+)\s+is exactly\s+(.+)$/,(a,b)=>a===b],
+    ]){
+      const m=cond.match(pat);
+      if(m) return fn(this._evalExpr(m[1].trim()),this._evalExpr(m[2].trim()));
+    }
+    throw new PokeError(`Line ${this._currentLine}: Invalid condition: '${cond}'`);
+  }
+}
+
+// Run with output collection
+function runPokeLang(src){
+  const interp=new Interpreter();
+  const output=[];
+  // Patch _execStatement to collect prints
+  const origStmt=interp._execStatement.bind(interp);
+  interp._execStatement=function(line){
+    const m=line.match(/^(.+)\s+used Roar!$/);
+    if(m){
+      const val=this._evalExpr(m[1].trim());
+      const s=typeof val==='string'?this._interpolate(val):String(val);
+      output.push(s);
+      return;
+    }
+    return origStmt(line);
+  };
+  interp.run(src);
+  return output;
+}
+
+// ===================================================================
+// POKEDEX DOCS DATA
+// ===================================================================
+const MOVES=[
+  {name:'wild Fire X appeared!',type:'fire',desc:'Declare an integer (Fire) variable named X, initialized to 0.',example:'wild Fire hp appeared!\nhp is level 100.'},
+  {name:'wild Grass X appeared!',type:'grass',desc:'Declare a string (Grass) variable named X, initialized to "".',example:'wild Grass name appeared!\nname is level "Pikachu".'},
+  {name:'wild Electric X appeared!',type:'electric',desc:'Declare a boolean (Electric) variable named X, initialized to false.',example:'wild Electric alive appeared!\nalive is level true.'},
+  {name:'wild Water X appeared!',type:'water',desc:'Declare a float (Water) variable named X, initialized to 0.',example:'wild Water ratio appeared!\nratio is level 3.14.'},
+  {name:'X is level <expr>.',type:'fire',desc:'Assign a value to variable X. The type must match the declaration.',example:'hp is level 50.\nname is level "Ash".'},
+  {name:'X used Helping Hand on <expr>.',type:'fire',desc:'Add a value to X (X += expr). Only works on numeric variables.',example:'hp used Helping Hand on 10.'},
+  {name:'X used Grudge on <expr>.',type:'fire',desc:'Subtract a value from X (X -= expr). Only works on numeric variables.',example:'hp used Grudge on 20.'},
+  {name:'X used Double-Edge on <expr>.',type:'fire',desc:'Multiply X by a value (X *= expr). Only works on numeric variables.',example:'hp used Double-Edge on 2.'},
+  {name:'X used Slash on <expr>.',type:'fire',desc:'Divide X by a value (X /= expr). Throws an error if dividing by zero.',example:'hp used Slash on 4.'},
+  {name:'<expr> used Roar!',type:'grass',desc:'Print the value of an expression to output. Supports string interpolation with {varname}.',example:'"Your HP is {hp}!" used Roar!\nhp used Roar!'},
+  {name:'Battle Start! (cond) { ... } Run Away!',type:'electric',desc:'If-statement. Executes the block only if the condition is true.',example:'Battle Start! (hp is super effective against 0) {\n  "Still alive!" used Roar!\nRun Away!'},
+  {name:'Or else { ... } Run Away!',type:'electric',desc:'Else-block following a Battle Start! If the condition was false, execute this block.',example:'Battle Start! (hp is exactly 0) {\n  "Fainted!" used Roar!\nRun Away!\nOr else {\n  "Still standing!" used Roar!\nRun Away!'},
+  {name:'Trainer X wants to battle! (cond) { ... } X fainted!',type:'fire',desc:'While loop. Keeps executing the block while the condition is true. X must match the trainer name.',example:'Trainer Brock wants to battle! (i is not very effective against 5) {\n  i used Roar!\n  i used Helping Hand on 1.\nBrock fainted!'},
+  {name:'Move Name(params) { ... } Learned!',type:'electric',desc:'Define a function (Move). Use "send out value." inside to return. Call it with "Name used on (args)!" or "Name called with (args)" in an expression.',example:'Move Square(n) {\n  wild Fire r appeared!\n  r is level n Times n.\n  send out r.\nLearned!\nwild Fire x appeared!\nx is level Square called with (4).'},
+  {name:'send out <expr>.',type:'electric',desc:'Return a value from a Move (function). The function call can then be used as an expression.',example:'send out result.'},
+  {name:'A is super effective against B',type:'fire',desc:'Condition: true if A > B.',example:'Battle Start! (hp is super effective against 0) { ... } Run Away!'},
+  {name:'A is not very effective against B',type:'grass',desc:'Condition: true if A < B.',example:'Battle Start! (i is not very effective against 10) { ... } Run Away!'},
+  {name:'A is exactly B',type:'electric',desc:'Condition: true if A == B.',example:'Battle Start! (name is exactly "Ash") { ... } Run Away!'},
+  {name:'A is at least B / A is at most B',type:'water',desc:'"is at least" = >= and "is at most" = <=. Useful for range checks.',example:'Battle Start! (score is at least 90) {\n  grade is level "A".\nRun Away!'},
+  {name:'not / and / or',type:'electric',desc:'Logical operators for combining conditions. "not" negates, "and" requires both, "or" requires either.',example:'Battle Start! (not flag is exactly true) { ... } Run Away!\nBattle Start! (a is exactly 1 and b is exactly 2) { ... } Run Away!'},
+];
+
+// ===================================================================
+// EXAMPLES DATA
+// ===================================================================
+const EXAMPLES=[
+  {name:'Hello World',file:'hello_world.poke',desc:'The classic first program.',emoji:'👋',
+   code:`wild Grass msg appeared!\nmsg is level "Hello World".\nmsg used Roar!`},
+  {name:'Counter',file:'counter.poke',desc:'Add two numbers together.',emoji:'🔢',
+   code:`wild Fire a appeared!\nwild Fire b appeared!\nwild Fire total appeared!\na is level 25.\nb is level 17.\ntotal is level a.\ntotal used Helping Hand on b.\ntotal used Roar!`},
+  {name:'Comparison',file:'comparison.poke',desc:'If/else with Or else.',emoji:'⚔️',
+   code:`wild Fire pikachuLvl appeared!\nwild Fire squirtleLvl appeared!\nwild Grass msg appeared!\npikachuLvl is level 18.\nsquirtleLvl is level 14.\nBattle Start! (pikachuLvl is super effective against squirtleLvl) {\n  msg is level "Pikachu is stronger!".\n  msg used Roar!\nRun Away!\nOr else {\n  msg is level "Squirtle is stronger!".\n  msg used Roar!\nRun Away!`},
+  {name:'FizzBuzz',file:'fizzbuzz.poke',desc:'Classic FizzBuzz 1–100 with Confusion (modulo).',emoji:'🎲',
+   code:`wild Fire i appeared!\ni is level 1.\nTrainer Misty wants to battle! (i is not very effective against 101) {\n  Battle Start! ((i Confusion 15) is exactly 0) {\n    "FizzBuzz" used Roar!\n  Run Away!\n  Or else {\n    Battle Start! ((i Confusion 3) is exactly 0) {\n      "Fizz" used Roar!\n    Run Away!\n    Or else {\n      Battle Start! ((i Confusion 5) is exactly 0) {\n        "Buzz" used Roar!\n      Run Away!\n      Or else {\n        i used Roar!\n      Run Away!\n    Run Away!\n  Run Away!\n  i used Helping Hand on 1.\nMisty fainted!`},
+  {name:'Functions',file:'functions.poke',desc:'Move declarations and send out returns.',emoji:'⚡',
+   code:`Move Square(n) {\n  wild Fire result appeared!\n  result is level n Times n.\n  send out result.\nLearned!\n\nwild Fire x appeared!\nx is level Square called with (7).\n"7 squared is: {x}" used Roar!\n\nMove Greet(name) {\n  "Hello, {name}! Welcome to PokeLang!" used Roar!\nLearned!\n\nGreet used on ("Trainer Red")!`},
+  {name:'Arithmetic',file:'arithmetic.poke',desc:'All four operators: +, -, *, /',emoji:'🔧',
+   code:`wild Fire hp appeared!\nwild Fire damage appeared!\nhp is level 100.\ndamage is level 35.\nhp used Grudge on damage.\n"HP after damage: {hp}" used Roar!\nhp used Double-Edge on 2.\n"HP doubled: {hp}" used Roar!\nhp used Slash on 4.\n"HP quartered: {hp}" used Roar!`},
+  {name:'String Interpolation',file:'interpolation.poke',desc:'Embed variable values inside strings with {varname}.',emoji:'💬',
+   code:`wild Grass trainer appeared!\nwild Fire wins appeared!\nwild Fire losses appeared!\ntrainer is level "Ash".\nwins is level 8.\nlosses is level 2.\n"Trainer: {trainer}" used Roar!\n"Record: {wins}W / {losses}L" used Roar!`},
+  {name:'Grade Checker',file:'else_demo.poke',desc:'Nested if/else with Or else blocks.',emoji:'📊',
+   code:`wild Fire score appeared!\nwild Grass grade appeared!\nscore is level 85.\nBattle Start! (score is at least 90) {\n  grade is level "A".\nRun Away!\nOr else {\n  Battle Start! (score is at least 80) {\n    grade is level "B".\n  Run Away!\n  Or else {\n    Battle Start! (score is at least 70) {\n      grade is level "C".\n    Run Away!\n    Or else {\n      grade is level "F".\n    Run Away!\n  Run Away!\nRun Away!\n"Score: {score} => Grade: {grade}" used Roar!`},
+];
+
+// ===================================================================
+// GYM CHALLENGES
+// ===================================================================
+const CHALLENGES=[
+  {id:'c1',badge:'🔴',name:'Boulder Badge',gym:'Pewter City',
+   desc:'Write a program that prints "Hello, Trainer!" using a Grass variable and Roar.',
+   check:out=>out.some(l=>l==='Hello, Trainer!')},
+  {id:'c2',badge:'💧',name:'Cascade Badge',gym:'Cerulean City',
+   desc:'Declare a Fire variable, set it to 42, then print it.',
+   check:out=>out.some(l=>l==='42')},
+  {id:'c3',badge:'⚡',name:'Thunder Badge',gym:'Vermilion City',
+   desc:'Use a while loop to print numbers 1 through 5.',
+   check:out=>{const expected=['1','2','3','4','5'];return expected.every(e=>out.includes(e))&&out.length===5;}},
+  {id:'c4',badge:'🌿',name:'Rainbow Badge',gym:'Celadon City',
+   desc:'Use a Battle Start! if-block with an Or else to print either "big" (if x > 50) or "small" (if not).',
+   check:out=>out.some(l=>l==='big')||out.some(l=>l==='small')},
+  {id:'c5',badge:'💜',name:'Soul Badge',gym:'Fuchsia City',
+   desc:'Use string interpolation — declare a Grass variable "trainer", set to any name, and print "Hello {trainer}!" using a single Roar.',
+   check:out=>out.some(l=>l.startsWith('Hello ')&&l.endsWith('!'))},
+  {id:'c6',badge:'🔵',name:'Marsh Badge',gym:'Saffron City',
+   desc:'Use Helping Hand, Grudge, Double-Edge, and Slash on a Fire variable and print the final result.',
+   check:out=>out.length>=1&&!isNaN(out[out.length-1])},
+  {id:'c7',badge:'🔥',name:'Volcano Badge',gym:'Cinnabar Island',
+   desc:'Define a Move (function) called Double that takes one argument and returns it multiplied by 2. Print Double called with (21).',
+   check:out=>out.some(l=>l==='42')},
+  {id:'c8',badge:'🌊',name:'Earth Badge',gym:'Viridian City',
+   desc:'Write FizzBuzz for 1–15: print Fizz (÷3), Buzz (÷5), FizzBuzz (÷15), or the number.',
+   check:out=>out.length===15&&out[2]==='Fizz'&&out[4]==='Buzz'&&out[14]==='FizzBuzz'},
+];
+
+// ===================================================================
+// STATE
+// ===================================================================
+let earnedBadges=new Set();
+let dexIndex=0;
+
+// ===================================================================
+// PROFESSOR OAK TIPS
+// ===================================================================
+const OAK_TIPS=[
+  "There's a time and place for everything, but not now — except to say: use <code>wild Fire</code> for integers!",
+  "A well-structured Move is like a well-trained Pokémon — reusable and reliable.",
+  "Don't forget! <code>send out</code> returns a value from a Move, just like returning a Pokémon.",
+  "The <code>Or else</code> block is your fallback — always have a plan B in battle.",
+  "String interpolation with <code>{varname}</code> makes your Roar messages much more informative.",
+  "Remember: <code>Confusion</code> is modulo — great for FizzBuzz and remainder checks!",
+  "The <code>not</code> operator flips a condition. Handy when you want the opposite outcome.",
+  "Grudge subtracts, Double-Edge multiplies, Slash divides. Master all four arithmetic moves!",
+  "Nested Battle Start! blocks let you build complex decision trees — like type matchups!",
+  "Always close your loops with <code>TrainerName fainted!</code> — the name must match exactly.",
+];
+let oakIndex=0;
+function rotateOak(){
+  document.getElementById('oakText').innerHTML=OAK_TIPS[oakIndex%OAK_TIPS.length];
+  oakIndex++;
+  setTimeout(rotateOak,8000);
+}
+
+// ===================================================================
+// PANEL NAVIGATION
+// ===================================================================
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+btn.dataset.panel).classList.add('active');
+  });
+});
+
+// ===================================================================
+// THEME SWITCHER
+// ===================================================================
+document.querySelectorAll('.theme-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.dataset.theme=btn.dataset.themeName;
+    logLine('Theme switched to '+btn.dataset.themeName,'tip');
+  });
+});
+
+// ===================================================================
+// BATTLE LOG
+// ===================================================================
+function logLine(msg,type=''){
+  const el=document.createElement('div');
+  el.className='log-entry';
+  el.innerHTML=`<span class="log-${type||'move'}">${msg}</span>`;
+  document.getElementById('logBody').appendChild(el);
+  document.getElementById('logBody').scrollTop=99999;
+}
+document.getElementById('toggleLog').addEventListener('click',()=>{
+  document.getElementById('battleLog').classList.toggle('open');
+});
+
+// ===================================================================
+// RUN BUTTON — BATTLE ANIMATION
+// ===================================================================
+async function animateBattle(lines,isError){
+  const arena=document.getElementById('battle-arena');
+  const dialog=document.getElementById('arenaDialog');
+  arena.classList.add('active');
+  dialog.innerHTML='';
+
+  const allLines=isError?[`⚠️ ${lines[0]}`]:['Battle start! Running your code...', ...lines.slice(0,8)];
+  if(!isError && lines.length>8) allLines.push(`…and ${lines.length-8} more lines.`);
+  if(!isError) allLines.push('🏆 Program completed!');
+
+  for(let i=0;i<allLines.length;i++){
+    await new Promise(r=>setTimeout(r,220));
+    const div=document.createElement('div');
+    div.className='dialog-line';
+    div.style.animationDelay=`0s`;
+    div.textContent=allLines[i];
+    if(i===allLines.length-1) div.style.color=isError?'#ff5874':'#addb67';
+    dialog.appendChild(div);
+    dialog.scrollTop=99999;
+  }
+}
+
+document.getElementById('runBtn').addEventListener('click',async()=>{
+  const src=document.getElementById('codeEditor').value.trim();
+  if(!src){logLine('Empty program — write some code first!','err');return;}
+  const outputBox=document.getElementById('outputBox');
+  outputBox.innerHTML='';
+  logLine('▶ Running battle…','move');
+  let output,isError=false;
+  try{
+    output=runPokeLang(src);
+  } catch(e){
+    output=[e.message];
+    isError=true;
+  }
+  await animateBattle(output,isError);
+  output.forEach(line=>{
+    const div=document.createElement('div');
+    div.className=isError?'output-line-err':'output-line-ok';
+    div.textContent=line;
+    outputBox.appendChild(div);
+  });
+  logLine(isError?`Error: ${output[0]}`:`✓ ${output.length} line(s) of output`,isError?'err':'ok');
+
+  // Check challenges
+  if(!isError) checkChallenges(output);
+});
+
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  document.getElementById('codeEditor').value='';
+  document.getElementById('outputBox').textContent='# Output will appear here…';
+  document.getElementById('battle-arena').classList.remove('active');
+  logLine('Editor cleared.','tip');
+});
+
+document.getElementById('downloadBtn').addEventListener('click',()=>{
+  const src=document.getElementById('codeEditor').value;
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(src);
+  a.download='program.poke';
+  a.click();
+  logLine('Downloaded program.poke','ok');
+});
+
+// ===================================================================
+// POKEDEX DOCS
+// ===================================================================
+function renderMove(idx){
+  const m=MOVES[idx];
+  document.getElementById('dexCounter').textContent=`${idx+1} / ${MOVES.length}`;
+  const typeClass={'fire':'fire-badge','grass':'grass-badge','electric':'electric-badge','water':'water-badge'}[m.type];
+  document.getElementById('moveCard').innerHTML=`
+    <div class="move-name"><span class="type-badge ${typeClass}">${m.type.toUpperCase()}</span>${m.name}</div>
+    <div class="move-desc">${m.desc}</div>
+    <div class="move-example">${escHtml(m.example)}</div>`;
+}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+document.getElementById('prevMove').addEventListener('click',()=>{dexIndex=(dexIndex-1+MOVES.length)%MOVES.length;renderMove(dexIndex);});
+document.getElementById('nextMove').addEventListener('click',()=>{dexIndex=(dexIndex+1)%MOVES.length;renderMove(dexIndex);});
+renderMove(0);
+
+// ===================================================================
+// EXAMPLES
+// ===================================================================
+const grid=document.getElementById('exampleGrid');
+EXAMPLES.forEach(ex=>{
+  const card=document.createElement('div');
+  card.className='example-card';
+  card.innerHTML=`<h4>${ex.emoji} ${ex.name}</h4><p>${ex.desc}</p><pre>${escHtml(ex.code.slice(0,180))}${ex.code.length>180?'\n…':''}</pre>`;
+  card.addEventListener('click',()=>{
+    document.getElementById('codeEditor').value=ex.code;
+    // Switch to editor panel
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelector('.nav-btn[data-panel="editor"]').classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-editor').classList.add('active');
+    document.getElementById('battle-arena').classList.remove('active');
+    document.getElementById('outputBox').textContent='# Click ▶ Run Battle! to execute';
+    logLine(`Loaded example: ${ex.name}`,'tip');
+  });
+  grid.appendChild(card);
+});
+
+// ===================================================================
+// GYM BADGES
+// ===================================================================
+function renderBadges(){
+  const list=document.getElementById('challengeList');
+  list.innerHTML='';
+  CHALLENGES.forEach(ch=>{
+    const earned=earnedBadges.has(ch.id);
+    const card=document.createElement('div');
+    card.className='card';
+    card.style.borderColor=earned?'#22c55e':'var(--line)';
+    card.innerHTML=`<h3>${ch.badge} ${ch.name} <span style="font-size:.75rem;color:var(--muted);">${ch.gym}</span> ${earned?'<span style="color:#22c55e;">✓ EARNED</span>':''}</h3><p style="font-size:.85rem;color:var(--muted);margin-bottom:8px;">${ch.desc}</p>`;
+    list.appendChild(card);
+  });
+}
+
+// Mini badge shelf in sidebar
+function renderBadgeShelf(){
+  const shelf=document.getElementById('badgeShelf');
+  shelf.innerHTML='';
+  CHALLENGES.forEach(ch=>{
+    const b=document.createElement('span');
+    b.className='gym-badge'+(earnedBadges.has(ch.id)?' earned':'');
+    b.textContent=ch.badge;
+    b.title=ch.name;
+    shelf.appendChild(b);
+  });
+}
+
+function checkChallenges(output){
+  let newEarned=false;
+  CHALLENGES.forEach(ch=>{
+    if(!earnedBadges.has(ch.id) && ch.check(output)){
+      earnedBadges.add(ch.id);
+      newEarned=true;
+      logLine(`🏅 Badge earned: ${ch.badge} ${ch.name}!`,'ok');
+      showBadgeToast(ch);
+    }
+  });
+  if(newEarned){renderBadges();renderBadgeShelf();}
+}
+
+function showBadgeToast(ch){
+  const toast=document.createElement('div');
+  toast.style.cssText='position:fixed;top:16px;right:16px;background:#22c55e;color:#fff;border:2px solid #000;border-radius:10px;padding:12px 18px;font-weight:700;font-size:.95rem;z-index:999;animation:fadein .3s;';
+  toast.textContent=`🏅 ${ch.badge} ${ch.name} Earned!`;
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(),3000);
+}
+
+renderBadges();
+renderBadgeShelf();
+
+// ===================================================================
+// INIT
+// ===================================================================
+rotateOak();
+logLine(`PokeLang Showdown v2.0 ready!`,'ok');
+</script>
+</body>
+</html>
